@@ -1,0 +1,2471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wheel Wise Vision - AI-Powered Bike Parking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* === CSS Variables === */
+        :root {
+            --primary: #16a34a;
+            --secondary: #3f37c9;
+            --accent: #10b981;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --text: #495057;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+            --border-radius: 12px;
+        }
+
+        /* === Reset & Base Styles === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #fff;
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-top: 80px; /* Account for fixed header */
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--dark);
+            position: relative;
+            font-weight: 700;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -15px;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* === Enhanced Header Styles === */
+        .main-header {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 12px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .main-header.scrolled {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 8px 0;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-logo {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .header-logo:hover {
+            color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .header-logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .header-logo:hover::after {
+            width: 100%;
+        }
+
+        .header-logo-icon {
+            font-size: 1.6rem;
+            color: var(--accent);
+            transition: var(--transition);
+        }
+
+        .header-logo:hover .header-logo-icon {
+            transform: rotate(15deg);
+            color: var(--secondary);
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-nav-list {
+            display: flex;
+            gap: 1.2rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .header-nav-link {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-nav-link i {
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .header-nav-link:hover {
+            color: var(--primary);
+        }
+
+        .header-nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .header-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .header-nav-link:hover::after {
+            width: 100%;
+        }
+
+        .header-auth {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Auth Button Styles */
+        .header-login-btn {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid transparent;
+        }
+
+        .header-login-btn:hover {
+            color: var(--primary);
+            background: rgba(40, 167, 69, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+        }
+
+        .header-register-btn {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .header-register-btn:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        /* User Dropdown Styles */
+        .user-dropdown {
+            position: relative;
+        }
+
+        .user-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-menu-btn:hover {
+            background: rgba(40, 167, 69, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 0.5rem 0;
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition);
+            z-index: 1000;
+            border: 1px solid #e9ecef;
+        }
+
+        .user-dropdown:hover .user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .user-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem 1.2rem;
+            color: var(--text);
+            transition: var(--transition);
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .user-dropdown-item:hover {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--primary);
+        }
+
+        .user-dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .user-dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 0.5rem 0;
+        }
+
+        .header-reserve-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-reserve-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .header-reserve-btn:hover::before {
+            left: 100%;
+        }
+
+        .header-reserve-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .header-reserve-icon {
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .header-reserve-btn:hover .header-reserve-icon {
+            transform: rotate(15deg);
+        }
+
+        /* === Responsive Design === */
+        @media (max-width: 992px) {
+            .header-nav-list {
+                gap: 1rem;
+            }
+            
+            .header-auth {
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 10px 20px;
+            }
+            
+            .header-nav {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            
+            .header-nav-list {
+                order: 2;
+                width: 100%;
+                justify-content: center;
+                margin-top: 10px;
+            }
+            
+            .header-auth {
+                order: 1;
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-nav-list {
+                gap: 0.8rem;
+            }
+            
+            .header-nav-link {
+                font-size: 0.85rem;
+            }
+            
+            .header-auth {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .header-login-btn,
+            .header-register-btn,
+            .header-reserve-btn {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .user-dropdown {
+                width: 100%;
+            }
+            
+            .user-menu-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .user-dropdown-menu {
+                left: 0;
+                right: auto;
+                width: 100%;
+            }
+        }
+        /* === Hero Section === */
+        .hero {
+            padding: 120px 0 80px;
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.1) 0%, rgba(63, 55, 201, 0.1) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1635147455250-3fb1d3631fc3?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8YWklMjBwb3dlcmVkJTIwbW90b3IlMjBiaWtlJTIwcGFya2luZ3xlbnwwfHwwfHx8MA%3D%3D') center/cover;
+            opacity: 0.8;
+            border-radius: 20px 0 0 20px;
+        }
+
+        .hero-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text {
+            flex: 1;
+            padding-right: 2rem;
+            min-width: 300px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            color: var(--primary);
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            color: var(--text);
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-image {
+            flex: 1;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .hero-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transform: perspective(1000px) rotateY(-5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .hero-image img:hover {
+            transform: perspective(1000px) rotateY(0deg);
+        }
+
+        /* === Quick Booking Section === */
+        .quick-booking {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 4rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-booking::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.3; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        .quick-booking-icon {
+            width: 70px;
+            height: 70px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-booking-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-booking-content h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .quick-booking-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* === Features Section === */
+        .features {
+            background-color: var(--light);
+            background-image: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhcmtpbmclMjBiYWNrZ3JvdW5kfGVufDB8fDB8fHww');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        .features::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .features .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: rotateY(180deg);
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .feature-description {
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* === Enhanced Modal Styles === */
+        .modal-content {
+            border-radius: 20px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-bottom: none;
+            padding: 25px 30px;
+            position: relative;
+        }
+
+        .modal-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title i {
+            font-size: 1.3rem;
+        }
+
+        .btn-close {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: white;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .btn-close:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+            background: white;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .form-control {
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(22, 163, 74, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .form-select {
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(22, 163, 74, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .modal-footer {
+            border-top: 1px solid #e9ecef;
+            padding: 25px 30px;
+            background: #f8f9fa;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .slot-card {
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+            margin-bottom: 15px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e9ecef;
+            transition: var(--transition);
+        }
+
+        .slot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        .slot-card:hover::before {
+            background: var(--primary);
+        }
+
+        .selected-slot {
+            background-color: #e8f5e8;
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(22, 163, 74, 0.2);
+        }
+
+        .selected-slot::before {
+            background: var(--primary);
+        }
+
+        .slot-card h6 {
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .slot-card small {
+            font-weight: 600;
+        }
+
+        /* === How It Works Section === */
+        .how-it-works {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .how-it-works::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhdHRlcm58ZW58MHx8MHx8fDA%3D') center/cover;
+            opacity: 0.1;
+        }
+
+        .how-it-works .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .how-it-works .section-title {
+            color: white;
+        }
+
+        .steps-section {
+            padding: 60px 0 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            margin-bottom: 80px;
+        }
+
+        .step.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .step-image {
+            flex: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .step-image:hover {
+            transform: translateY(-10px);
+        }
+
+        .step-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .step-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .step-content {
+            flex: 1;
+            position: relative;
+            color: white;
+        }
+
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: var(--accent);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .step:hover .step-icon {
+            background: var(--accent);
+            color: white;
+            transform: rotate(15deg);
+        }
+
+        .step-content h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .step-content h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .step-content p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        /* === Process Flow === */
+        .process-flow {
+            padding: 80px 0;
+            background: white;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+        }
+
+        .flow-diagram {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .flow-diagram:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .flow-diagram img {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        /* === FAQ Section === */
+        .faq-section {
+            background: var(--light);
+            background-image: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhcmtpbmclMjBiYWNrZ3JvdW5kfGVufDB8fDB8fHww');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .faq-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .faq-section .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .faq-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .faq-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .faq-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .faq-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .faq-card h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .faq-card p {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        /* === About Section === */
+        .about-section {
+            background: white;
+        }
+
+        .about-content {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+            margin-bottom: 80px;
+        }
+
+        .about-image {
+            flex: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.5s ease;
+        }
+
+        .about-image:hover {
+            transform: translateY(-10px);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .about-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text h2 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .about-text h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        /* === Values Section === */
+        .values-section {
+            margin: 80px 0;
+            text-align: center;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .value-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            border: 1px solid #e9ecef;
+        }
+
+        .value-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent);
+        }
+
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .value-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(72, 149, 239, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 30px;
+            color: var(--accent);
+            transition: all 0.4s ease;
+        }
+
+        .value-card:hover .value-icon {
+            background: var(--accent);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .value-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .value-card p {
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* === Contact Section === */
+        .contact-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+        }
+
+        .contact-grid {
+            display: flex;
+            gap: 30px;
+            margin: 0 auto;
+        }
+
+        .contact-info, .contact-form-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            border: 1px solid #e9ecef;
+        }
+
+        .contact-info {
+            flex: 1;
+            max-width: 350px;
+        }
+
+        .contact-form-container {
+            flex: 2;
+        }
+
+        .contact-info h2, .contact-form-container h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--dark);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .contact-info h2::after, .contact-form-container h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .contact-methods {
+            margin-top: 30px;
+        }
+
+        .contact-method {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+
+        .contact-method:hover {
+            transform: translateX(5px);
+        }
+
+        .method-icon {
+            margin-right: 15px;
+            font-size: 24px;
+            color: var(--accent);
+            background: rgba(72, 149, 239, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .method-details h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .method-details p {
+            margin: 8px 0 0;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .social-connect {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .social-connect h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icons a {
+            color: var(--primary);
+            font-size: 20px;
+            transition: var(--transition);
+        }
+
+        .social-icons a:hover {
+            color: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        /* === Contact Form === */
+        .contact-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .contact-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .contact-form input,
+        .contact-form select,
+        .contact-form textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .contact-form input:focus,
+        .contact-form select:focus,
+        .contact-form textarea:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(72, 149, 239, 0.2);
+        }
+
+        .contact-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .d-flex {
+            display: flex;
+            gap: 20px;
+        }
+
+        .contact1 {
+            flex: 1;
+        }
+
+        /* === Map Section === */
+        .map-section {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .map-section h2 {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 2rem;
+            position: relative;
+        }
+
+        .map-section h2::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -15px;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .map-container {
+            height: 500px;
+            width: 100%;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            border: 1px solid #e9ecef;
+        }
+
+        .map-embed {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-embed iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .locations-grid {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .location-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            flex: 1 1 300px;
+            max-width: 350px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid #e9ecef;
+        }
+
+        .location-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .location-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .location-card p {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .location-card i {
+            color: var(--accent);
+            width: 20px;
+            text-align: center;
+        }
+
+        /* === CTA Section === */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhdHRlcm58ZW58MHx8MHx8fDA%3D') center/cover;
+            opacity: 0.1;
+        }
+
+        .cta-section .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            opacity: 0.9;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* === Footer === */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            transition: var(--transition);
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--accent);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* === Responsive Design === */
+        @media (max-width: 992px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header-nav-list {
+                gap: 1rem;
+            }
+            
+            .header-auth {
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 10px 20px;
+            }
+            
+            .header-nav {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            
+            .header-nav-list {
+                order: 2;
+                width: 100%;
+                justify-content: center;
+                margin-top: 10px;
+            }
+            
+            .header-auth {
+                order: 1;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title, .hero-subtitle {
+                font-size: 2rem;
+            }
+
+            .quick-booking {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-text {
+                padding-right: 0;
+                margin-bottom: 2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-nav-list {
+                gap: 0.8rem;
+            }
+            
+            .header-nav-link {
+                font-size: 0.85rem;
+            }
+            
+            .header-auth {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .header-login-btn,
+            .header-reserve-btn {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Enhanced Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="#" class="header-logo">
+                <i class="fas fa-motorcycle header-logo-icon"></i>
+                Wheel Wise Vision
+            </a>
+            
+            <nav class="header-nav">
+                <ul class="header-nav-list">
+                    <li><a href="#home" class="header-nav-link">
+                        <i class="fas fa-home"></i>
+                        Home
+                    </a></li>
+                    <li><a href="#how-it-works" class="header-nav-link">
+                        <i class="fas fa-cogs"></i>
+                        How It Works
+                    </a></li>
+                    <li><a href="#features" class="header-nav-link">
+                        <i class="fas fa-star"></i>
+                        Features
+                    </a></li>
+                    <li><a href="#about" class="header-nav-link">
+                        <i class="fas fa-info-circle"></i>
+                        About
+                    </a></li>
+                    <li><a href="#contact" class="header-nav-link">
+                        <i class="fas fa-envelope"></i>
+                        Contact
+                    </a></li>
+                </ul>
+                
+                <div class="header-auth">
+                    {% if user.is_authenticated %}
+                        <!-- User is logged in - Show user dropdown -->
+                        <div class="user-dropdown">
+                            <button class="user-menu-btn">
+                                <div class="user-avatar">
+                                    {{ user.username|first|upper }}
+                                </div>
+                                <span>{{ user.username }}</span>
+                                <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+                            </button>
+                            <div class="user-dropdown-menu">
+                                <a href="{% url 'profile' %}" class="user-dropdown-item">
+                                    <i class="fas fa-user"></i>
+                                    My Profile
+                                </a>
+                                <a href="{% url 'my_bookings' %}" class="user-dropdown-item">
+                                    <i class="fas fa-calendar-check"></i>
+                                    My Bookings
+                                </a>
+                                <div class="user-dropdown-divider"></div>
+                                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="user-dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- User is not logged in - Show login/register buttons -->
+                        <a href="{% url 'login' %}" class="header-login-btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </a>
+                        <a href="{% url 'signup' %}" class="header-register-btn">
+                            <i class="fas fa-user-plus"></i>
+                            Register
+                        </a>
+                    {% endif %}
+                    
+                    <button class="header-reserve-btn" data-bs-toggle="modal" data-bs-target="#bookingModal">
+                        <i class="fas fa-calendar-alt header-reserve-icon"></i>
+                        Reserve Now (30min)
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container hero-container">
+            <div class="hero-text">
+                <h1 class="hero-title">Wheel Wise Vision</h1>
+                <h3 class="hero-subtitle">Powered by AI</h3>
+                <p class="hero-description">
+                    Efficient, secure, and stress-free parking for motorcycles at Mall, Lahore. 
+                    Our AI-powered system ensures your bike is safe while you shop.
+                </p>
+                <button class="btn btn-primary">Get Started</button>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1635147455250-3fb1d3631fc3?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8YWklMjBwb3dlcmVkJTIwbW90b3IlMjBiaWtlJTIwcGFya2luZ3xlbnwwfHwwfHx8MA%3D%3D" alt="AI-powered bike parking">
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Booking Section -->
+    <section>
+        <div class="container">
+            <div class="quick-booking">
+                <div class="quick-booking-icon">⏱️</div>
+                <div class="quick-booking-content">
+                    <h2>30-Minute Quick Booking</h2>
+                    <p>Reserve a slot now and it will be ready for you in 30 minutes. Your reservation will be valid for 30 minutes after the reserved time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Smart Features for Modern Parking</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📷</div>
+                    <h3 class="feature-title">Real-time Slot Detection</h3>
+                    <p class="feature-description">Our AI-powered cameras monitor parking slots in real-time, providing accurate availability information to users and administrators.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3 class="feature-title">Secure</h3>
+                    <p class="feature-description">At exit point we will scan your face and check the ticket for secure and smooth exit way.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3 class="feature-title">Digital Payments</h3>
+                    <p class="feature-description">Multiple payment options including JazzCash, Easypaisa, and cash for a seamless and convenient experience.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="bookingForm" method="post" action="{% url 'book_slot' %}">
+                {% csrf_token %}
+                <input type="hidden" id="selected_slot_id" name="slot_id">
+                
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookingModalLabel">
+                        <i class="fas fa-parking"></i>
+                        Reserve Your Parking Slot
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                
+                <div class="modal-body">
+                    <div id="formErrors" class="alert alert-danger d-none mb-4"></div>
+                    
+                    <!-- Vehicle Info -->
+                    <div class="mb-4">
+                        <label for="vehicle_number" class="form-label">
+                            <i class="fas fa-motorcycle"></i>
+                            Vehicle Number*
+                        </label>
+                        <input type="text" id="vehicle_number" name="vehicle_number" required
+                               class="form-control" placeholder="e.g. LEH-1234">
+                    </div>
+                    
+                    <!-- Contact Info (for guests) -->
+                    {% if not user.is_authenticated %}
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="guest_email" class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email*
+                            </label>
+                            <input type="email" id="guest_email" name="guest_email" required
+                                   class="form-control" placeholder="your@email.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="guest_phone" class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Phone*
+                            </label>
+                            <input type="tel" id="guest_phone" name="guest_phone" required
+                                   class="form-control" placeholder="+92 300 1234567">
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Time Selection -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="start_time" class="form-label">
+                                <i class="fas fa-clock"></i>
+                                Start Time*
+                            </label>
+                            <input type="datetime-local" id="start_time" name="start_time" required
+                                   class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_time" class="form-label">
+                                <i class="fas fa-clock"></i>
+                                End Time
+                            </label>
+                            <input type="datetime-local" id="end_time" name="end_time" 
+                                   class="form-control" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- Duration Selector -->
+                    <div class="mb-4">
+                        <label for="duration" class="form-label">
+                            <i class="fas fa-hourglass-half"></i>
+                            Duration*
+                        </label>
+                        <select id="duration" class="form-select" required>
+                            <option value="30">30 minutes</option>
+                            <option value="60" selected>1 hour</option>
+                            <option value="120">2 hours</option>
+                            <option value="180">3 hours</option>
+                            <option value="240">4 hours</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Available Slots -->
+                    <div id="availableSlotsSection" class="mb-4 d-none">
+                        <h5 class="mb-3">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Available Slots
+                        </h5>
+                        <div class="row g-3" id="availableSlotsList">
+                            <!-- Slots will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span id="submitText">Confirm Reservation</span>
+                        <span id="submitSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <p class="hero-description">Our AI-powered bike parking system simplifies the parking experience through smart technology and user-friendly processes.</p>
+            
+            <div class="steps-section">
+                <div class="step">
+                    <div class="step-image">
+                        <img src="https://plus.unsplash.com/premium_photo-1675016457613-2291390d1bf6?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8c2VjdXJpdHklMjBjYW1lcmElMjBzeXN0ZW18ZW58MHx8MHx8fDA%3D" alt="AI Camera System">
+                    </div>
+                    <div class="step-content">
+                        <div class="step-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <h3>Step 1: Cameras Monitor Available Slots</h3>
+                        <p>Our AI-powered cameras continuously monitor the parking area, detecting available slots in real-time using computer vision and YOLO object detection.</p>
+                    </div>
+                </div>
+
+                <div class="step reverse">
+                    <div class="step-image">
+                        <img src="https://www.shutterstock.com/image-photo/reserved-motorcycle-parking-french-text-260nw-2612857677.jpg" alt="Online Reservation">
+                    </div>
+                    <div class="step-content">
+                        <div class="step-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <h3>Step 2: Users Reserve Online</h3>
+                        <p>30% of slots are available for online reservation. Users can book a slot through our mobile app or website before arriving at the parking facility.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-image">
+                        <img src="https://plus.unsplash.com/premium_photo-1683842188982-e2920f594fda?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTN8fG9ubGluZSUyMHNlY3VyaXR5JTIwdmVyaWZpY2F0aW9ufGVufDB8fDB8fHww" alt="Secure Verification">
+                    </div>
+                    <div class="step-content">
+                        <div class="step-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3>Step 3: Secure Entry with Verification</h3>
+                        <p>Upon arrival, users verify their identity with CNIC and the system scans their license plate for enhanced security and tracking.</p>
+                    </div>
+                </div>
+
+                <div class="step reverse">
+                    <div class="step-image">
+                        <img src="https://www.indifi.com/blog/wp-content/uploads/2020/11/Digital-Payment-Methods.png" alt="Payment Options">
+                    </div>
+                    <div class="step-content">
+                        <div class="step-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <h3>Step 4: Pay via Mobile Wallet or Cash</h3>
+                        <p>Choose your preferred payment method - JazzCash, Easypaisa, or traditional cash payment for a seamless experience.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Flow Section -->
+    <section class="process-flow">
+        <div class="container">
+            <h2 class="section-title">The Complete Process Flow</h2>
+            <div class="flow-diagram">
+                <img src="{% static 'images/dfd.png' %}" alt="Process Flow Diagram">
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="container">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="faq-container">
+                <div class="faq-card">
+                    <h3>How do I reserve a parking slot?</h3>
+                    <p>You can reserve a parking slot through our mobile app or website. Simply create an account, select your preferred location, choose an available slot, and complete the reservation process.</p>
+                </div>
+                <div class="faq-card">
+                    <h3>What payment methods are accepted?</h3>
+                    <p>We accept payments through JazzCash, Easypaisa, and cash. Digital payments provide a faster and more convenient experience.</p>
+                </div>
+                <div class="faq-card">
+                    <h3>How secure is the parking facility?</h3>
+                    <p>Our facilities are equipped with 24/7 surveillance cameras, and license plate recognition for enhanced security. Only authorized users can access the parking area.</p>
+                </div>
+                <div class="faq-card">
+                    <h3>What happens if I stay longer than my reserved time?</h3>
+                    <p>Additional charges will apply for extended stays beyond your reserved time. The system will automatically calculate the extra time and add it to your payment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About Us</h2>
+            
+            <div class="about-content">
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1740184955634-621f4cb1ecc4?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzR8fG1vdG9yJTIwYmlrZSUyMHBhcmtpbmclMjB0ZWFtfGVufDB8fDB8fHww" alt="BikePark Team">
+                </div>
+                <div class="about-text">
+                    <h2>Our Story</h2>
+                    <p>Wheel Wise Vision was founded with a vision to revolutionize bike parking through AI technology. What started as a small project has now grown into a comprehensive parking solution.</p>
+                    <p>Our mission is to promote cycling as a sustainable mode of transportation by providing cyclists with peace of mind knowing their bikes are safe and secure while they're away.</p>
+                    <p>We believe that by removing the worry of bike theft, more people will choose cycling for their daily commute, contributing to reduced traffic congestion and a cleaner environment.</p>
+                </div>
+            </div>
+
+            <div class="values-section">
+                <h2 class="section-title">Our Core Values</h2>
+                <div class="values-grid">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <h3>Sustainability</h3>
+                        <p>We are committed to promoting eco-friendly transportation options and reducing carbon emissions.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h3>Security</h3>
+                        <p>We prioritize the safety and security of every motorcycle entrusted to our care.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h3>Reliability</h3>
+                        <p>We strive to provide consistent, dependable service that our users can count on.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3>Innovation</h3>
+                        <p>We continuously seek new ways to improve our services and enhance the user experience.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h2>Get in Touch</h2>
+                    <p>Have questions about our bike parking system? Our team is ready to assist you with any inquiries or feedback you may have.</p>
+                    
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="method-details">
+                                <h3>Visit Us</h3>
+                                <p>Packages Mall, Lahore<br>Pakistan</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="method-details">
+                                <h3>Call Us</h3>
+                                <p>+92 300 1234567<br>Monday-Friday, 9am-5pm</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="method-details">
+                                <h3>Email Us</h3>
+                                <p>info@wheelwise.com<br>support@wheelwise.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="social-connect">
+                        <h3>Follow Us</h3>
+                        <div class="social-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form-container">
+                    <h2>Send Us a Message</h2>
+                    <form id="contactForm" class="contact-form">
+                        <div class="d-flex">
+                            <div class="contact1 form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" name="name" placeholder="Your full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" placeholder="Your phone number">
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex">
+                            <div class="contact1 form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" placeholder="Your email address" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="subject">Subject</label>
+                                <select id="subject" name="subject" required>
+                                    <option value="" disabled selected>Select a subject</option>
+                                    <option value="general">General Inquiry</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="billing">Billing Question</option>
+                                    <option value="partnership">Partnership Opportunity</option>
+                                    <option value="feedback">Feedback</option>
+                                </select>
+                            </div>
+                        </div>
+                            
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" placeholder="Type your message here..." rows="5" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section">
+        <div class="container">
+            <h2 class="section-title">Our Locations</h2>
+            <div class="map-container">
+                <div class="map-embed">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3402.915161264066!2d74.35296727553634!3d31.471519874236296!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39190680e8f2d445%3A0x32ba63a1571efb2a!2sPackages%20Mall!5e0!3m2!1sen!2s!4v1748164177055!5m2!1sen!2s" 
+                    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+            
+            <div class="locations-grid">
+                <div class="location-card">
+                    <h3>Lahore</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Packages Mall, Lahore</p>
+                    <p><i class="fas fa-phone"></i> +92 300 1234567</p>
+                    <p><i class="fas fa-clock"></i> 24/7</p>
+                </div>
+                
+                <div class="location-card">
+                    <h3>Karachi</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 456 Ocean Road, Karachi</p>
+                    <p><i class="fas fa-phone"></i> +92 301 2345678</p>
+                    <p><i class="fas fa-clock"></i> 24/7</p>
+                </div>
+                
+                <div class="location-card">
+                    <h3>Islamabad</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 789 Capital Avenue, Islamabad</p>
+                    <p><i class="fas fa-phone"></i> +92 302 3456789</p>
+                    <p><i class="fas fa-clock"></i> 24/7</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Ready to experience these features?</h2>
+            <p>Join thousands of cyclists who trust our parking system</p>
+            <div class="cta-buttons">
+                <a href="#" class="btn btn-primary">Get Started</a>
+                <a href="#contact" class="btn btn-outline">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Wheel Wise Vision</h3>
+                    <p>AI-powered bike parking solutions for a smarter, more sustainable future.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="#">Bike Parking</a></li>
+                        <li><a href="#">Reservations</a></li>
+                        <li><a href="#">Security</a></li>
+                        <li><a href="#">Payment Options</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Info</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Packages Mall, Lahore</li>
+                        <li><i class="fas fa-phone"></i> +92 300 1234567</li>
+                        <li><i class="fas fa-envelope"></i> info@wheelwise.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Wheel Wise Vision. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('.main-header');
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Login button functionality
+        document.getElementById('loginButton').addEventListener('click', function(e) {
+            e.preventDefault();
+            // In a real implementation, this would redirect to the login page
+            alert('Redirecting to login page...');
+            // window.location.href = '/login'; // Uncomment this in real implementation
+        });
+
+        // Auto-fill booking times
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize modal
+            const bookingModal = new bootstrap.Modal('#bookingModal');
+            
+            // Format datetime for input fields
+            const formatDateTime = (date) => {
+                date = new Date(date);
+                const offset = date.getTimezoneOffset() * 60000;
+                return new Date(date - offset).toISOString().slice(0, 16);
+            };
+            
+            // Set default times when modal opens
+            document.getElementById('bookingModal').addEventListener('show.bs.modal', function() {
+                const now = new Date();
+                const defaultStart = new Date(now.getTime() + 30 * 60000); // 30 mins from now
+                const defaultEnd = new Date(defaultStart.getTime() + 60 * 60000); // 1 hour duration
+                
+                document.getElementById('start_time').value = formatDateTime(defaultStart);
+                document.getElementById('end_time').value = formatDateTime(defaultEnd);
+                document.getElementById('start_time').min = formatDateTime(now);
+                
+                // Load available slots
+                checkAvailableSlots();
+            });
+            
+            // Update end time when duration changes
+            document.getElementById('duration').addEventListener('change', updateEndTime);
+            document.getElementById('start_time').addEventListener('change', updateEndTime);
+            
+            function updateEndTime() {
+                const startTime = new Date(document.getElementById('start_time').value);
+                const duration = parseInt(document.getElementById('duration').value);
+                
+                if (!isNaN(startTime.getTime())) {
+                    const endTime = new Date(startTime.getTime() + duration * 60000);
+                    document.getElementById('end_time').value = formatDateTime(endTime);
+                    checkAvailableSlots();
+                }
+            }
+            
+            // Check available slots
+            function checkAvailableSlots() {
+                const startTime = document.getElementById('start_time').value;
+                const endTime = document.getElementById('end_time').value;
+                
+                if (!startTime || !endTime) {
+                    document.getElementById('availableSlotsSection').classList.add('d-none');
+                    return;
+                }
+        
+                // Show loading state
+                const slotsContainer = document.getElementById('availableSlotsList');
+                slotsContainer.innerHTML = '<div class="col-12 text-center py-3">Checking availability...</div>';
+                document.getElementById('availableSlotsSection').classList.remove('d-none');
+        
+                // AJAX call to check availability
+                fetch(`/api/check-availability/?start=${encodeURIComponent(startTime)}&end=${encodeURIComponent(endTime)}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        slotsContainer.innerHTML = '';
+                        
+                        if (data.available_slots?.length > 0) {
+                            data.available_slots.forEach(slot => {
+                                const slotElement = document.createElement('div');
+                                slotElement.className = 'col-md-3 col-6';
+                                slotElement.innerHTML = `
+                                    <div class="slot-card p-3 border rounded-lg text-center bg-green-50 cursor-pointer hover:bg-green-100 transition-all"
+                                         data-slot-id="${slot.id}">
+                                        <h6 class="font-bold mb-1">${slot.slot_number}</h6>
+                                        <small class="text-success">Available</small>
+                                    </div>
+                                `;
+                                
+                                slotElement.querySelector('.slot-card').addEventListener('click', function() {
+                                    // Remove selection from all slots
+                                    document.querySelectorAll('.slot-card').forEach(el => {
+                                        el.classList.remove('selected-slot');
+                                    });
+                                    
+                                    // Highlight selected slot
+                                    this.classList.add('selected-slot');
+                                    
+                                    // Update hidden input with selected slot ID
+                                    document.getElementById('selected_slot_id').value = this.dataset.slotId;
+                                });
+                                
+                                slotsContainer.appendChild(slotElement);
+                            });
+                        } else {
+                            slotsContainer.innerHTML = '<div class="col-12 text-center py-3 text-muted">No available slots for selected time</div>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        slotsContainer.innerHTML = '<div class="col-12 text-center py-3 text-danger">Error checking availability</div>';
+                    });
+            }
+            
+            // Form submission
+            document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const form = this;
+                const formData = new FormData(form);
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalBtnText = submitBtn.innerHTML;
+                
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Processing...
+                `;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                            'X-Requested-With': 'XMLHttpRequest'  // Add this header
+                        }
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Close the modal first
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('bookingModal'));
+                        modal.hide();
+                        
+                        // Then redirect
+                        window.location.href = data.redirect_url;
+                    } else {
+                        // Show errors
+                        let errorHtml = '';
+                        for (const [field, errors] of Object.entries(data.errors)) {
+                            errorHtml += `<p><strong>${field}:</strong> ${errors.join(', ')}</p>`;
+                        }
+                        document.getElementById('formErrors').innerHTML = errorHtml;
+                        document.getElementById('formErrors').classList.remove('d-none');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    document.getElementById('formErrors').innerHTML = '<p>An error occurred. Please try again.</p>';
+                    document.getElementById('formErrors').classList.remove('d-none');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

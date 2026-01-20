@@ -1,0 +1,358 @@
+{% load static %}
+
+{% block content %}
+<style>
+    /* Your existing CSS styles remain the same */
+    :root {
+        --primary: #16a34a;
+        --secondary: #3f37c9;
+        --accent: #10b981;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --text: #495057;
+        --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        --transition: all 0.3s ease;
+        --border-radius: 12px;
+    }
+
+    .bookings-main {
+        padding: 100px 0 50px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+        min-height: 100vh;
+    }
+
+    .bookings-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Your existing navbar and other styles remain the same */
+    .motorcycle-navbar {
+        background: linear-gradient(135deg, var(--dark) 0%, #2d3748 100%);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        border-bottom: 3px solid var(--primary);
+    }
+
+    /* ... rest of your CSS styles ... */
+</style>
+
+<!-- Motorcycle Navbar -->
+<nav class="motorcycle-navbar">
+    <div class="nav-container">
+        <a href="{% url 'home' %}" class="nav-brand">
+            <i class="fas fa-motorcycle nav-brand-icon"></i>
+            MotorCycle Park
+        </a>
+        <div class="nav-menu">
+            <a href="{% url 'home' %}" class="nav-link">Home</a>
+            <a href="{% url 'my_bookings' %}" class="nav-link active">My Bookings</a>
+            <a href="#" class="nav-link">Parking Locations</a>
+            <a href="#" class="nav-link">Pricing</a>
+            <a href="#" class="nav-link">Support</a>
+            <a href="#" class="nav-link">Profile</a>
+        </div>
+    </div>
+</nav>
+
+<div class="bookings-main">
+    <div class="bookings-container">
+        <!-- Motorcycle Hero Section -->
+        <div class="motorcycle-hero">
+            <div class="hero-content">
+                <h1 class="bookings-title" style="color: white; -webkit-text-fill-color: white; background: none;">
+                    My Motorcycle Bookings
+                </h1>
+                <p class="bookings-subtitle" style="color: rgba(255,255,255,0.9);">
+                    Manage and track your motorcycle parking reservations
+                </p>
+            </div>
+            <div class="hero-motorcycle">
+                🏍️
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-custom alert-{% if message.tags %}{{ message.tags }}{% endif %}">
+                <div class="d-flex align-items-center">
+                    <i class="fas 
+                        {% if message.tags == 'success' %}fa-check-circle
+                        {% elif message.tags == 'error' %}fa-exclamation-circle
+                        {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                        {% else %}fa-info-circle{% endif %} 
+                        me-2"></i>
+                    {{ message }}
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Booking Statistics -->
+        {% if bookings %}
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-number">{{ bookings.count }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-number">
+                    {{ active_bookings_count }}
+                </div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-number">
+                    {{ completed_bookings_count }}
+                </div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Bookings List -->
+        {% if bookings %}
+        <div class="bookings-grid">
+            {% for booking in bookings %}
+            <div class="booking-card">
+                <div class="booking-header">
+                    <div class="booking-info">
+                        <div class="booking-id">Booking #{{ booking.id }}</div>
+                        <div class="booking-meta">
+                            <span class="booking-badge badge-vehicle">
+                                <i class="fas fa-motorcycle"></i>
+                                {{ booking.vehicle_number }}
+                            </span>
+                            <span class="booking-badge badge-slot">
+                                <i class="fas fa-parking"></i>
+                                Slot {{ booking.slot.slot_number }}
+                            </span>
+                        </div>
+                    </div>
+                    <span class="booking-status status-{{ booking.status }}">
+                        {{ booking.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="booking-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h5>Start Time</h5>
+                            <p>{{ booking.start_time|date:"M d, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-icon">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h5>End Time</h5>
+                            <p>{{ booking.end_time|date:"M d, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h5>Duration</h5>
+                            <p>
+                                {% with duration=booking.end_time|timeuntil:booking.start_time %}
+                                    {{ duration }}
+                                {% endwith %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="booking-actions">
+                    {% if booking.status == 'confirmed' %}
+                    <!-- FIXED: Proper CSRF token implementation -->
+                    <form method="post" action="{% url 'cancel_booking' booking.id %}" class="cancel-booking-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                        <button type="submit" class="btn btn-danger" onclick="return confirmCancel()">
+                            <i class="fas fa-times"></i>
+                            Cancel Booking
+                        </button>
+                    </form>
+                    {% elif booking.status == 'active' %}
+                    <button class="btn btn-outline" onclick="extendBooking('{{ booking.id }}')">
+                        <i class="fas fa-plus"></i>
+                        Extend Time
+                    </button>
+                    {% endif %}
+                    
+                    {% if booking.status == 'completed' %}
+                    <button class="btn btn-outline" onclick="viewReceipt('{{ booking.id }}')">
+                        <i class="fas fa-receipt"></i>
+                        View Receipt
+                    </button>
+                    {% endif %}
+                    
+                    <!-- View Details Button for all bookings -->
+                    <button class="btn btn-outline" onclick="viewBookingDetails('{{ booking.id }}')">
+                        <i class="fas fa-eye"></i>
+                        View Details
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-bookings">
+            <div class="no-bookings-content">
+                <div class="no-bookings-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3>No Bookings Yet</h3>
+                <p>You haven't made any motorcycle parking reservations yet. Book your first spot to get started!</p>
+                <a href="{% url 'home' %}" class="btn btn-primary">
+                    <i class="fas fa-calendar-plus"></i>
+                    Make Your First Booking
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Motorcycle Features Section -->
+        <div class="features-section">
+            <h3 class="features-title">Why Choose MotorCycle Park?</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h4 class="feature-title">Secure Parking</h4>
+                    <p class="feature-desc">24/7 surveillance and dedicated motorcycle security</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h4 class="feature-title">Easy Access</h4>
+                    <p class="feature-desc">QR code entry and motorcycle-only lanes</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h4 class="feature-title">Affordable Rates</h4>
+                    <p class="feature-desc">Special pricing for motorcycle parking</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h4 class="feature-title">Prime Locations</h4>
+                    <p class="feature-desc">Centrally located near major destinations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add confirmation dialog for cancellation
+function confirmCancel() {
+    return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');
+}
+
+// Enhanced form handling
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle all POST forms with CSRF tokens
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            // For cancellation forms, we already have confirmation
+            if (this.classList.contains('cancel-booking-form')) {
+                if (!confirmCancel()) {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+            
+            // Ensure CSRF token is present
+            const csrfToken = this.querySelector('input[name="csrfmiddlewaretoken"]');
+            if (!csrfToken) {
+                console.error('CSRF token missing from form');
+                e.preventDefault();
+                alert('Security token missing. Please refresh the page and try again.');
+                return false;
+            }
+        });
+    });
+
+    // Add smooth animations
+    const bookingCards = document.querySelectorAll('.booking-card');
+    bookingCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+
+    // Add motorcycle-themed hover effects
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px) scale(1.02)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+
+// Placeholder functions for other actions
+function extendBooking(bookingId) {
+    alert('Extend booking functionality for booking #' + bookingId + ' would go here.');
+    // Implement extend booking logic
+}
+
+function viewReceipt(bookingId) {
+    alert('View receipt functionality for booking #' + bookingId + ' would go here.');
+    // Implement view receipt logic
+}
+
+function viewBookingDetails(bookingId) {
+    alert('View details functionality for booking #' + bookingId + ' would go here.');
+    // Implement view details logic
+}
+</script>
+
+<!-- Additional CSRF token security -->
+<script>
+// Ensure CSRF token is available for AJAX requests
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+</script>
+{% endblock %}

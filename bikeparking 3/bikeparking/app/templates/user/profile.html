@@ -1,0 +1,1138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Wheel Wise Vision</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #16a34a;
+            --secondary: #3f37c9;
+            --accent: #10b981;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --text: #495057;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            color: var(--text);
+            line-height: 1.6;
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        /* === Enhanced Header Styles === */
+        .main-header {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 12px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .main-header.scrolled {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 8px 0;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-logo {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .header-logo:hover {
+            color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .header-logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .header-logo:hover::after {
+            width: 100%;
+        }
+
+        .header-logo-icon {
+            font-size: 1.6rem;
+            color: var(--accent);
+            transition: var(--transition);
+        }
+
+        .header-logo:hover .header-logo-icon {
+            transform: rotate(15deg);
+            color: var(--secondary);
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-nav-list {
+            display: flex;
+            gap: 1.2rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .header-nav-link {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-nav-link i {
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .header-nav-link:hover {
+            color: var(--primary);
+        }
+
+        .header-nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .header-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .header-nav-link:hover::after {
+            width: 100%;
+        }
+
+        .header-auth {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .header-login-btn {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid transparent;
+        }
+
+        .header-login-btn:hover {
+            color: var(--primary);
+            background: rgba(40, 167, 69, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+        }
+
+        .header-register-btn {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .header-register-btn:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .user-dropdown {
+            position: relative;
+        }
+
+        .user-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-menu-btn:hover {
+            background: rgba(40, 167, 69, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 0.5rem 0;
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition);
+            z-index: 1000;
+            border: 1px solid #e9ecef;
+        }
+
+        .user-dropdown:hover .user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .user-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem 1.2rem;
+            color: var(--text);
+            transition: var(--transition);
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .user-dropdown-item:hover {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--primary);
+        }
+
+        .user-dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .user-dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 0.5rem 0;
+        }
+
+        .header-reserve-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-reserve-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .header-reserve-btn:hover::before {
+            left: 100%;
+        }
+
+        .header-reserve-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .header-reserve-icon {
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .header-reserve-btn:hover .header-reserve-icon {
+            transform: rotate(15deg);
+        }
+
+        .profile-main {
+            padding: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhcmtpbmclMjBiYWNrZ3JvdW5kfGVufDB8fDB8fHww') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .profile-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-subtitle {
+            color: var(--text);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .bike-icon-large {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .profile-card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: url('https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=200&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhdHRlcm58ZW58MHx8MHx8fDA%3D') center/cover;
+            opacity: 0.1;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+            color: var(--primary);
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-email {
+            opacity: 0.9;
+            font-size: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-card-body {
+            padding: 2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .info-content h4 {
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .info-content p {
+            color: var(--text);
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .bookings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .booking-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .booking-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .booking-info {
+            flex: 1;
+        }
+
+        .booking-id {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .booking-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .booking-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-vehicle {
+            background: rgba(22, 163, 74, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(22, 163, 74, 0.2);
+        }
+
+        .badge-slot {
+            background: rgba(63, 55, 201, 0.1);
+            color: var(--secondary);
+            border: 1px solid rgba(63, 55, 201, 0.2);
+        }
+
+        .booking-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-active { background: #cce7ff; color: #004085; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .status-expired { background: #fff3cd; color: #856404; }
+
+        .booking-timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: var(--border-radius);
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-content h5 {
+            font-size: 0.8rem;
+            color: var(--text);
+            margin: 0;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timeline-content p {
+            font-size: 0.9rem;
+            color: var(--dark);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .booking-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .no-bookings {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .no-bookings::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: url('https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=200&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZSUyMHBhdHRlcm58ZW58MHx8MHx8fDA%3D') center/cover;
+            opacity: 0.05;
+        }
+
+        .no-bookings-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .no-bookings h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .no-bookings p {
+            color: var(--text);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.3);
+        }
+
+        .bike-parking-feature {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.05), rgba(63, 55, 201, 0.05));
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .bike-parking-feature i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .bike-parking-feature p {
+            margin: 0;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .booking-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .booking-timeline {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-actions {
+                justify-content: flex-start;
+                width: 100%;
+            }
+
+            .booking-meta {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-nav {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .header-auth {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .profile-title {
+                font-size: 2rem;
+            }
+
+            .booking-card {
+                padding: 1rem;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="{% url 'home' %}" class="header-logo">
+                <i class="fas fa-motorcycle header-logo-icon"></i>
+                Wheel Wise Vision
+            </a>
+            
+            <nav class="header-nav">
+                <ul class="header-nav-list">
+                    <li><a href="{% url 'home' %}" class="header-nav-link">
+                        <i class="fas fa-home"></i>
+                        Home
+                    </a></li>
+                    <li><a href="{% url 'my_bookings' %}" class="header-nav-link">
+                        <i class="fas fa-calendar-check"></i>
+                        My Bookings
+                    </a></li>
+                </ul>
+                
+                <div class="header-auth">
+                    {% if user.is_authenticated %}
+                        <div class="user-dropdown">
+                            <button class="user-menu-btn">
+                                <div class="user-avatar">
+                                    {{ user.username|first|upper }}
+                                </div>
+                                <span>{{ user.username }}</span>
+                                <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+                            </button>
+                            <div class="user-dropdown-menu">
+                                <a href="{% url 'profile' %}" class="user-dropdown-item">
+                                    <i class="fas fa-user"></i>
+                                    My Profile
+                                </a>
+                                <a href="{% url 'my_bookings' %}" class="user-dropdown-item">
+                                    <i class="fas fa-calendar-check"></i>
+                                    My Bookings
+                                </a>
+                                <div class="user-dropdown-divider"></div>
+                                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="user-dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="header-login-btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </a>
+                        <a href="{% url 'signup' %}" class="header-register-btn">
+                            <i class="fas fa-user-plus"></i>
+                            Register
+                        </a>
+                    {% endif %}
+                    
+                    <button class="header-reserve-btn" data-bs-toggle="modal" data-bs-target="#bookingModal">
+                        <i class="fas fa-calendar-alt header-reserve-icon"></i>
+                        Reserve Now (30min)
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Profile Main Content -->
+    <main class="profile-main">
+        <div class="profile-container">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="bike-icon-large">
+                    <i class="fas fa-motorcycle"></i>
+                </div>
+                <h1 class="profile-title">My Profile</h1>
+                <p class="profile-subtitle">Manage your account and track your motorcycle parking reservations</p>
+                
+                <!-- Bike Parking Features -->
+                <div class="bike-parking-feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <p>Secure motorcycle parking with AI-powered surveillance</p>
+                </div>
+            </div>
+
+            <!-- User Info Card -->
+            <div class="profile-card">
+                <div class="profile-card-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2 class="user-name">{{ user.get_full_name|default:user.username }}</h2>
+                    <p class="user-email">{{ user.email }}</p>
+                </div>
+                
+                <div class="profile-card-body">
+                    <!-- User Information -->
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="info-content">
+                                <h4>Username</h4>
+                                <p>{{ user.username }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="info-content">
+                                <h4>Email Address</h4>
+                                <p>{{ user.email }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="info-content">
+                                <h4>Member Since</h4>
+                                <p>{{ user.date_joined|date:"F j, Y" }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-motorcycle"></i>
+                            </div>
+                            <div class="info-content">
+                                <h4>Total Bookings</h4>
+                                <p>{{ bookings.count }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Bookings Section -->
+                    <div class="bookings-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-history"></i>
+                            Recent Parking Bookings
+                        </h3>
+                        
+                        <div class="bookings-list">
+                            {% if bookings %}
+                                {% for booking in bookings|slice:":5" %}
+                                <div class="booking-card">
+                                    <div class="booking-header">
+                                        <div class="booking-info">
+                                            <div class="booking-id">Booking #{{ booking.id }}</div>
+                                            <div class="booking-meta">
+                                                <span class="booking-badge badge-vehicle">
+                                                    <i class="fas fa-motorcycle"></i>
+                                                    {{ booking.vehicle_number }}
+                                                </span>
+                                                <span class="booking-badge badge-slot">
+                                                    <i class="fas fa-parking"></i>
+                                                    Slot {{ booking.slot.slot_number }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <span class="booking-status status-{{ booking.status }}">
+                                            {{ booking.get_status_display }}
+                                        </span>
+                                    </div>
+
+                                    <div class="booking-timeline">
+                                        <div class="timeline-item">
+                                            <div class="timeline-icon">
+                                                <i class="fas fa-sign-in-alt"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <h5>Start Time</h5>
+                                                <p>{{ booking.start_time|date:"M d, Y H:i" }}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="timeline-item">
+                                            <div class="timeline-icon">
+                                                <i class="fas fa-sign-out-alt"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <h5>End Time</h5>
+                                                <p>{{ booking.end_time|date:"M d, Y H:i" }}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="timeline-item">
+                                            <div class="timeline-icon">
+                                                <i class="fas fa-clock"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <h5>Booked At</h5>
+                                                <p>{{ booking.booked_at|date:"M j, Y" }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="booking-actions">
+                                        {% if booking.status == 'confirmed' %}
+                                        <form method="post" action="{% url 'cancel_booking' booking.id %}" 
+                                              class="cancel-booking-form d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="fas fa-times"></i>
+                                                Cancel Booking
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                
+                                {% if bookings.count > 5 %}
+                                <div class="text-center mt-3">
+                                    <a href="{% url 'my_bookings' %}" class="btn btn-primary">
+                                        <i class="fas fa-list"></i>
+                                        View All Bookings
+                                    </a>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="no-bookings">
+                                    <div class="no-bookings-icon">
+                                        <i class="fas fa-motorcycle"></i>
+                                    </div>
+                                    <h3>No Parking Bookings Yet</h3>
+                                    <p>You haven't made any motorcycle parking reservations yet. Book your first spot to get started!</p>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bookingModal">
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Book Your First Spot
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('.main-header');
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdowns = document.querySelectorAll('.user-dropdown');
+            dropdowns.forEach(dropdown => {
+                if (!dropdown.contains(event.target)) {
+                    const menu = dropdown.querySelector('.user-dropdown-menu');
+                    menu.style.opacity = '0';
+                    menu.style.visibility = 'hidden';
+                    menu.style.transform = 'translateY(-10px)';
+                }
+            });
+        });
+
+        // Add confirmation dialog for cancellation
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.cancel-booking-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    if (!confirm('Are you sure you want to cancel this booking?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

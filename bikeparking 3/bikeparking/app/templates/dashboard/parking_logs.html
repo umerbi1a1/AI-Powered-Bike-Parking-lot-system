@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Your exact same CSS styles remain unchanged */
+    :root {
+        --primary-color: #4f46e5;
+        --primary-hover: #4338ca;
+        --primary-light: #eef2ff;
+        --secondary-color: #f97316;
+        --secondary-hover: #ea580c;
+        --text-color: #1e293b;
+        --text-secondary: #64748b;
+        --border-color: #e2e8f0;
+        --background-color: #f8fafc;
+        --card-background: #ffffff;
+        --entry-bg: #dcfce7;
+        --entry-text: #166534;
+        --exit-bg: #f1f5f9;
+        --exit-text: #475569;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --radius: 8px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+        background-color: var(--background-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        padding: 20px;
+    }
+
+    .full-width-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    header {
+        margin-bottom: 24px;
+        position: relative;
+        padding-left: 16px;
+    }
+
+    header::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 8px;
+        bottom: 8px;
+        width: 4px;
+        background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+        border-radius: 4px;
+    }
+
+    h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--primary-color);
+        letter-spacing: -0.025em;
+    }
+
+    header p {
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+
+    .card {
+        background-color: var(--card-background);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        transition: box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--primary-light);
+    }
+
+    .card-header h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--primary-color);
+    }
+
+    .card-header p {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background-color: white;
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+        background-color: var(--background-color);
+        border-color: var(--text-secondary);
+        transform: translateY(-1px);
+    }
+
+    .full-width-table-container {
+        overflow-x: auto;
+    }
+
+    .full-width-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .full-width-table th {
+        text-align: left;
+        padding: 14px 16px;
+        background-color: var(--background-color);
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .full-width-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 14px;
+    }
+
+    .full-width-table tr:hover {
+        background-color: var(--primary-light);
+    }
+
+    .full-width-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .entry-badge, .exit-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .entry-badge {
+        background-color: var(--entry-bg);
+        color: var(--entry-text);
+    }
+
+    .exit-badge {
+        background-color: var(--exit-bg);
+        color: var(--exit-text);
+    }
+
+    .pagination {
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pagination .current {
+        margin: 0 15px;
+        font-weight: 500;
+    }
+
+    .pagination a {
+        text-decoration: none;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+
+    .empty-message svg {
+        margin-bottom: 16px;
+        color: var(--text-secondary);
+        opacity: 0.5;
+    }
+
+    @media (max-width: 768px) {
+        .card-header > div {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        
+        .full-width-table th, 
+        .full-width-table td {
+            padding: 12px 10px;
+            font-size: 13px;
+        }
+        
+        .pagination {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="full-width-container">
+    <header>
+        <h1>Parking Logs</h1>
+        <p>Complete history of all vehicle entries and exits</p>
+    </header>
+
+    <div class="card">
+        <div class="card-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2>All Parking Activity</h2>
+                    <p>Filter and view complete parking history</p>
+                </div>
+                <a href="{% url 'admin_manual_entry' %}" class="btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    New Entry
+                </a>
+            </div>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="full-width-table-container">
+                <table class="full-width-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Vehicle</th>
+                            <th>Type</th>
+                            <th>Time</th>
+                            <th>Booking</th>
+                            <th>Duration</th>
+                            <th>Recorded By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in page_obj %}
+                        <tr>
+                            <td>M-{{ entry.id|stringformat:"04d" }}</td>
+                            <td>{{ entry.timestamp|date:"Y-m-d" }}</td>
+                            <td>{{ entry.vehicle_number }}</td>
+                            <td>
+                                <span class="{% if entry.action == 'entered' %}entry-badge{% else %}exit-badge{% endif %}">
+                                    {{ entry.get_action_display }}
+                                </span>
+                            </td>
+                            <td>{{ entry.timestamp|time:"h:i A" }}</td>
+                            <td>
+                                {% if entry.is_prebooked %}
+                                    {% with booking=entry.user.booking_set.first %}
+                                        {% if booking %}
+                                            B-{{ booking.id|stringformat:"04d" }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    {% endwith %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if entry.duration %}
+                                    {{ entry.duration|time:"H:i" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if entry.user %}
+                                    {{ entry.user.username }}
+                                {% else %}
+                                    System
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="empty-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                                <p>No entries found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <span class="step-links">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" class="btn-secondary">&laquo; first</a>
+                        <a href="?page={{ page_obj.previous_page_number }}" class="btn-secondary">previous</a>
+                    {% endif %}
+
+                    <span class="current">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="btn-secondary">next</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}" class="btn-secondary">last &raquo;</a>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add click handler for table rows if needed
+        const tableRows = document.querySelectorAll('tbody tr[data-entry-id]');
+        tableRows.forEach(row => {
+            row.addEventListener('click', function() {
+                const entryId = this.getAttribute('data-entry-id');
+                console.log('Clicked entry:', entryId);
+                // Could navigate to detail view if needed
+            });
+        });
+        
+        // New Entry button already links to manual_entry URL
+    });
+</script>
+{% endblock %}

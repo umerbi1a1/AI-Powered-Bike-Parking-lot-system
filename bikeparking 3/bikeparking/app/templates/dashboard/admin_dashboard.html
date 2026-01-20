@@ -1,0 +1,842 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}BikePark Manager - Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Main Dashboard Content -->
+<div class="container mx-auto px-4 py-6">
+  <!-- Dashboard Header -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
+      <p class="text-gray-600 mt-2">Monitor and manage bike parking facilities in real-time</p>
+    </div>
+    <div class="mt-4 md:mt-0 flex items-center space-x-4">
+      <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+        </svg>
+        <span id="currentTime">Loading...</span>
+      </div>
+      <button class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg flex items-center hover:bg-gray-50 transition-colors duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+        </svg>
+        Export Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Key Metrics / KPIs -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-blue-100">Total Parking Slots</p>
+          <p id="totalSlots" class="text-4xl font-bold mt-2">{{ total_slots }}</p>
+        </div>
+        <div class="bg-blue-400 p-3 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        <span class="text-sm" id="totalSlotsStatus">All stations operational</span>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-green-100">Available Slots</p>
+          <p id="availableSlots" class="text-4xl font-bold mt-2">{{ available_slots }}</p>
+        </div>
+        <div class="bg-green-400 p-3 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        <span class="text-sm" id="availableSlotsStatus">Ready for new arrivals</span>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-red-100">Occupied Slots</p>
+          <p id="occupiedSlots" class="text-4xl font-bold mt-2">{{ occupied_slots }}</p>
+        </div>
+        <div class="bg-red-400 p-3 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+        </svg>
+        <span class="text-sm" id="occupancyTrend">Calculating trend...</span>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-purple-100">Occupancy Rate</p>
+          <p id="occupancyRate" class="text-4xl font-bold mt-2">{{ occupancy_rate }}%</p>
+        </div>
+        <div class="bg-purple-400 p-3 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-sm" id="lastUpdateTime">Updating...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Live Camera & Detection Panel -->
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-800">Live Camera Detection</h2>
+        <div class="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full">
+          <div class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+          <span class="text-sm font-medium">LIVE</span>
+        </div>
+      </div>
+      
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Camera Feed -->
+        <div class="lg:w-2/3">
+          <div class="rounded-xl overflow-hidden border-2 border-gray-200 shadow-md relative">
+            <img id="cameraFeed" src="{% url 'camera_feed' %}" alt="Live Camera Feed" class="w-full h-64 lg:h-80 object-cover">
+            <div class="absolute top-0 left-0 bg-black bg-opacity-70 text-white px-3 py-1 text-sm rounded-br-lg">
+              Parking Area Camera
+            </div>
+            <div class="absolute bottom-0 left-0 bg-black bg-opacity-70 text-white px-3 py-1 text-sm rounded-tr-lg">
+              <span id="cameraStats">Detecting...</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Detection Panel -->
+        <div class="lg:w-1/3">
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-5 border border-gray-200 h-full">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">Detection Status</h3>
+            
+            <div class="mb-4">
+              <p class="text-sm text-gray-500 mb-2">Currently Detected Slot</p>
+              <div class="bg-white rounded-lg p-4 shadow-sm border">
+                <p id="detectedSlot" class="text-2xl font-bold text-center text-green-600">None</p>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <p class="text-sm text-gray-500 mb-2">Detection Statistics</p>
+              <div class="bg-white rounded-lg p-3 shadow-sm border">
+                <div class="flex justify-between text-sm">
+                  <span>Bikes Detected:</span>
+                  <span id="bikeCount" class="font-semibold">0</span>
+                </div>
+                <div class="flex justify-between text-sm mt-1">
+                  <span>Slots Detected:</span>
+                  <span id="slotCount" class="font-semibold">0</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick Manual Entry Button -->
+            <button onclick="openManualEntryModal()" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+              </svg>
+              Quick Manual Entry/Exit
+            </button>
+            
+            <div class="bg-blue-50 rounded-lg p-4 border border-blue-100">
+              <div class="flex items-start">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mt-0.5 mr-2 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                <p class="text-sm text-blue-700">YOLOv8 model actively detecting bikes and parking slots in real-time.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts & Notifications Panel -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-800">Alerts & Notifications</h2>
+        <span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full" id="alertsCount">0 New</span>
+      </div>
+      
+      <div class="space-y-4 max-h-96 overflow-y-auto pr-2" id="alertsContainer">
+        <!-- Alerts will be populated by JavaScript -->
+        <div class="flex items-start p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <div class="flex-shrink-0 mt-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-blue-800">System Ready</h4>
+            <p class="text-xs text-blue-600 mt-1">AI detection system is running and monitoring parking area.</p>
+            <p class="text-xs text-blue-500 mt-1" id="systemTime">Loading...</p>
+          </div>
+        </div>
+      </div>
+      
+      <button class="w-full mt-4 bg-gray-100 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors duration-200">
+        View All Alerts
+      </button>
+    </div>
+  </div>
+
+  <!-- Parking Slots Grid -->
+  <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-xl font-bold text-gray-800">Parking Slots Overview</h2>
+      <div class="text-sm text-gray-500">
+        <span id="updatedTime">Last updated: Just now</span>
+      </div>
+    </div>
+    
+    <div id="slotGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+      {% for slot in slots %}
+      <div id="slot_{{ slot.slot_number }}" class="slot-card rounded-xl border-2 p-4 text-center transition-all duration-300 ease-in-out hover:shadow-md cursor-pointer" onclick="selectSlot('{{ slot.slot_number }}')" data-slot-number="{{ slot.slot_number }}">
+        <div class="mb-2">
+          {% if slot.status == "Available" %}
+          <div class="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          {% elif slot.status == "Occupied" %}
+          <div class="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </div>
+          {% else %}
+          <div class="mx-auto w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+          </div>
+          {% endif %}
+        </div>
+        <h4 class="font-semibold text-gray-800">Slot {{ slot.slot_number }}</h4>
+        <p class="text-sm mt-1 
+          {% if slot.status == 'Available' %}text-green-600
+          {% elif slot.status == 'Occupied' %}text-red-600
+          {% else %}text-yellow-600{% endif %}">
+          {{ slot.status }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    
+    <div class="mt-6 flex justify-between items-center">
+      <div class="text-sm text-gray-500">
+        Showing <span id="visibleSlotsCount">{{ slots|length }}</span> of {{ total_slots }} total slots
+      </div>
+      <div class="flex space-x-2">
+        <button class="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors duration-200" onclick="filterSlots('all')">
+          All
+        </button>
+        <button class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-lg font-medium hover:bg-green-200 transition-colors duration-200" onclick="filterSlots('available')">
+          Available
+        </button>
+        <button class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded-lg font-medium hover:bg-red-200 transition-colors duration-200" onclick="filterSlots('occupied')">
+          Occupied
+        </button>
+        <button class="px-3 py-1 text-sm bg-yellow-100 text-yellow-700 rounded-lg font-medium hover:bg-yellow-200 transition-colors duration-200" onclick="filterSlots('reserved')">
+          Reserved
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-6">Quick Actions</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a href="{% url 'create_booking' %}" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl p-4 flex flex-col items-center justify-center transition-all duration-300 shadow-md hover:shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        <span class="font-medium">Add New Booking</span>
+      </a>
+      
+      <button onclick="openManualEntryModal()" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl p-4 flex flex-col items-center justify-center transition-all duration-300 shadow-md hover:shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="font-medium">Manual Entry/Exit</span>
+      </button>
+      
+      <a href="{% url 'booking_history' %}" class="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-xl p-4 flex flex-col items-center justify-center transition-all duration-300 shadow-md hover:shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span class="font-medium">View Bookings</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Entry Modal -->
+<div id="manualEntryModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-hidden">
+    <!-- Modal Header -->
+    <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-white">Manual Entry/Exit</h2>
+        <button onclick="closeManualEntryModal()" class="text-white hover:text-gray-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Content -->
+    <div class="p-6 overflow-y-auto max-h-[70vh]">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Form Section -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Record Entry/Exit</h3>
+          <form method="post" id="entryExitForm" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Number *</label>
+              <input type="text" name="vehicle_number" required 
+                     class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                     placeholder="Enter vehicle number">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Entry/Exit Type *</label>
+              <div class="flex space-x-4">
+                <label class="flex items-center">
+                  <input type="radio" name="action" value="entry" checked class="mr-2 text-blue-600">
+                  <span>Entry</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="radio" name="action" value="exit" class="mr-2 text-blue-600">
+                  <span>Exit</span>
+                </label>
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Selected Slot *</label>
+              <div id="selectedSlotDisplay" class="bg-gray-100 rounded-lg px-4 py-2 text-gray-600">
+                No slot selected
+              </div>
+              <input type="hidden" name="slot_number" id="selectedSlotInput">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Time</label>
+              <div class="flex space-x-3">
+                <input type="datetime-local" name="timestamp" 
+                       class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200">
+                <button type="button" onclick="setCurrentTime()" class="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                  </svg>
+                  Now
+                </button>
+              </div>
+              <p class="text-sm text-gray-500 mt-1">Leave blank to use current time</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Booking ID (Optional)</label>
+              <select name="booking_id" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200">
+                <option value="">-- No Booking --</option>
+                {% for booking in active_bookings %}
+                <option value="{{ booking.id }}">B-{{ booking.id|stringformat:"04d" }} ({{ booking.vehicle_number }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg">
+              Record Entry/Exit
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Entries Section -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Today's Activity</h3>
+          <div class="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto">
+            <div class="space-y-3" id="recentActivityList">
+              {% for entry in recent_entries %}
+              <div class="bg-white rounded-lg p-3 border border-gray-200">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <p class="font-medium text-gray-800">{{ entry.vehicle_number }}</p>
+                    <p class="text-sm text-gray-600">{{ entry.timestamp|time:"h:i A" }}</p>
+                  </div>
+                  <span class="{% if entry.action == 'entry' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %} px-2 py-1 rounded-full text-xs font-medium">
+                    {{ entry.action|title }}
+                  </span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Slot {{ entry.slot.slot_number }}</p>
+                {% if entry.is_manual %}
+                <p class="text-xs text-blue-500 mt-1">Manual Entry</p>
+                {% endif %}
+              </div>
+              {% empty %}
+              <p class="text-gray-500 text-center py-4">No activity today</p>
+              {% endfor %}
+            </div>
+          </div>
+          
+          <!-- Live Slot Preview -->
+          <div class="mt-6">
+            <h4 class="text-sm font-medium text-gray-700 mb-3">Live Slot Status</h4>
+            <div class="grid grid-cols-3 gap-2" id="liveSlotPreview">
+              {% for slot in slots|slice:":6" %}
+              <div class="bg-white border rounded-lg p-2 text-center 
+                {% if slot.status == 'Available' %}border-green-200 bg-green-50
+                {% elif slot.status == 'Occupied' %}border-red-200 bg-red-50
+                {% else %}border-yellow-200 bg-yellow-50{% endif %}">
+                <p class="text-xs font-medium">Slot {{ slot.slot_number }}</p>
+                <p class="text-xs 
+                  {% if slot.status == 'Available' %}text-green-600
+                  {% elif slot.status == 'Occupied' %}text-red-600
+                  {% else %}text-yellow-600{% endif %}">
+                  {{ slot.status }}
+                </p>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .highlight {
+    border-color: #22c55e;
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+    transform: scale(1.05);
+    transition: all 0.3s ease;
+    background-color: rgba(34, 197, 94, 0.05);
+  }
+  
+  .slot-card {
+    border-color: #e5e7eb;
+  }
+  
+  .slot-selected {
+    border-color: #3b82f6;
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    background-color: rgba(59, 130, 246, 0.05);
+  }
+  
+  .pulse-animation {
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  
+  .hidden-slot {
+    display: none;
+  }
+</style>
+
+<script>
+// Real-time Parking Metrics Updater
+class ParkingMetricsUpdater {
+  constructor() {
+    this.isUpdating = false;
+    this.updateInterval = 3000;
+    this.lastOccupiedSlots = '{{ occupied_slots }}';
+    this.init();
+  }
+
+  init() {
+    this.updateTime();
+    setInterval(() => this.updateTime(), 1000);
+    setInterval(() => this.updateParkingMetrics(), this.updateInterval);
+    setInterval(() => this.updateDetectionData(), 2000);
+    this.updateParkingMetrics();
+    this.updateDetectionData();
+  }
+
+  updateTime() {
+    const now = new Date();
+    document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+    document.getElementById('systemTime').textContent = now.toLocaleTimeString();
+  }
+
+  async updateParkingMetrics() {
+    if (this.isUpdating) return;
+    this.isUpdating = true;
+    
+    try {
+      const response = await fetch("{% url 'get_parking_metrics' %}");
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      
+      const data = await response.json();
+      console.log('Received metrics:', data);
+      
+      if (data.status === 'success') {
+        this.animateValue('totalSlots', data.total_slots);
+        this.animateValue('availableSlots', data.available_slots);
+        this.animateValue('occupiedSlots', data.occupied_slots);
+        this.animateValue('occupancyRate', data.occupancy_rate, '%');
+        this.updateTrend(data.occupied_slots);
+        this.updateStatusMessages(data);
+        
+        const now = new Date();
+        document.getElementById('lastUpdateTime').textContent = `Updated: ${now.toLocaleTimeString()}`;
+        document.getElementById('updatedTime').textContent = `Last updated: ${now.toLocaleTimeString()}`;
+        
+        if (data.slots && Array.isArray(data.slots)) {
+          this.updateSlotStatuses(data.slots);
+        }
+        
+        this.updateAlerts(data);
+      } else {
+        throw new Error(data.message || 'Unknown error');
+      }
+      
+    } catch (error) {
+      console.error('Error fetching parking metrics:', error);
+      document.getElementById('lastUpdateTime').textContent = 'Update failed - retrying...';
+    } finally {
+      this.isUpdating = false;
+    }
+  }
+
+  async updateDetectionData() {
+    try {
+      const response = await fetch("{% url 'get_detected_slot' %}");
+      const data = await response.json();
+      
+      const detectedSlotElement = document.getElementById('detectedSlot');
+      if (detectedSlotElement) {
+        detectedSlotElement.textContent = data.detected_slot || "None";
+        if (data.detected_slot && data.detected_slot !== "None") {
+          detectedSlotElement.classList.remove("text-gray-500");
+          detectedSlotElement.classList.add("text-green-600");
+        } else {
+          detectedSlotElement.classList.remove("text-green-600");
+          detectedSlotElement.classList.add("text-gray-500");
+        }
+      }
+      
+      document.getElementById('bikeCount').textContent = data.bike_count || 0;
+      document.getElementById('slotCount').textContent = data.slot_count || 0;
+      
+      const cameraStats = document.getElementById('cameraStats');
+      if (cameraStats) {
+        cameraStats.textContent = `Bikes: ${data.bike_count || 0} | Slots: ${data.slot_count || 0}`;
+      }
+      
+    } catch (error) {
+      console.error('Error fetching detection data:', error);
+    }
+  }
+
+  animateValue(elementId, newValue, suffix = '') {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    const currentValue = parseInt(element.textContent) || 0;
+    const difference = newValue - currentValue;
+    
+    if (difference === 0) return;
+    
+    if (Math.abs(difference) > 0) {
+      element.classList.add('pulse-animation');
+      setTimeout(() => element.classList.remove('pulse-animation'), 1000);
+    }
+    
+    element.textContent = newValue + suffix;
+  }
+
+  updateTrend(currentOccupied) {
+    const trendElement = document.getElementById('occupancyTrend');
+    const difference = currentOccupied - this.lastOccupiedSlots;
+    
+    if (difference > 0) {
+      trendElement.innerHTML = '↑ <span class="text-red-200">+' + difference + ' from last update</span>';
+    } else if (difference < 0) {
+      trendElement.innerHTML = '↓ <span class="text-green-200">' + difference + ' from last update</span>';
+    } else {
+      trendElement.innerHTML = '→ <span class="text-blue-200">No change from last update</span>';
+    }
+    
+    this.lastOccupiedSlots = currentOccupied;
+  }
+
+  updateStatusMessages(data) {
+    const availableStatus = document.getElementById('availableSlotsStatus');
+    const totalStatus = document.getElementById('totalSlotsStatus');
+    
+    if (data.available_slots === 0) {
+      availableStatus.innerHTML = '<span class="text-yellow-200">Fully occupied</span>';
+    } else if (data.available_slots < 5) {
+      availableStatus.innerHTML = '<span class="text-yellow-200">Almost full</span>';
+    } else {
+      availableStatus.innerHTML = '<span class="text-green-200">Ready for new arrivals</span>';
+    }
+    
+    totalStatus.innerHTML = '<span class="text-blue-200">All stations operational</span>';
+  }
+
+  updateSlotStatuses(slots) {
+    let visibleCount = 0;
+    
+    slots.forEach(slot => {
+      const slotElement = document.getElementById('slot_' + slot.number);
+      if (slotElement) {
+        const iconDiv = slotElement.querySelector('div > div');
+        const statusText = slotElement.querySelector('p.text-sm');
+        
+        if (slot.status === "Available") {
+          iconDiv.className = 'mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center';
+          iconDiv.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          statusText.className = 'text-sm mt-1 text-green-600';
+          statusText.textContent = 'Available';
+        } else if (slot.status === "Occupied") {
+          iconDiv.className = 'mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center';
+          iconDiv.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          `;
+          statusText.className = 'text-sm mt-1 text-red-600';
+          statusText.textContent = 'Occupied';
+        } else {
+          iconDiv.className = 'mx-auto w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center';
+          iconDiv.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+          `;
+          statusText.className = 'text-sm mt-1 text-yellow-600';
+          statusText.textContent = 'Reserved';
+        }
+        
+        if (!slotElement.classList.contains('hidden-slot')) {
+          visibleCount++;
+        }
+      }
+    });
+    
+    document.getElementById('visibleSlotsCount').textContent = visibleCount;
+  }
+
+  updateAlerts(data) {
+    const alertsContainer = document.getElementById('alertsContainer');
+    const alertsCount = document.getElementById('alertsCount');
+    
+    if (!alertsContainer) return;
+    
+    let alertCount = 0;
+    let alertsHTML = '';
+    
+    // System status alert
+    alertsHTML += `
+      <div class="flex items-start p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <div class="flex-shrink-0 mt-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h4 class="text-sm font-medium text-blue-800">System Operational</h4>
+          <p class="text-xs text-blue-600 mt-1">AI detection active. ${data.available_slots} slots available.</p>
+          <p class="text-xs text-blue-500 mt-1">${new Date().toLocaleTimeString()}</p>
+        </div>
+      </div>
+    `;
+    
+    // Low availability alert
+    if (data.available_slots < 3) {
+      alertCount++;
+      alertsHTML += `
+        <div class="flex items-start p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <div class="flex-shrink-0 mt-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-yellow-800">Low Availability</h4>
+            <p class="text-xs text-yellow-600 mt-1">Only ${data.available_slots} slots available.</p>
+            <p class="text-xs text-yellow-500 mt-1">${new Date().toLocaleTimeString()}</p>
+          </div>
+        </div>
+      `;
+    }
+    
+    alertsContainer.innerHTML = alertsHTML;
+    alertsCount.textContent = alertCount + ' New';
+  }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  window.parkingUpdater = new ParkingMetricsUpdater();
+});
+
+// Your existing helper functions...
+let selectedSlot = null;
+
+function openManualEntryModal() {
+  document.getElementById('manualEntryModal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+}
+
+function closeManualEntryModal() {
+  document.getElementById('manualEntryModal').classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+  resetSelectedSlot();
+}
+
+function setCurrentTime() {
+  const now = new Date();
+  const localDateTime = now.toISOString().slice(0, 16);
+  const timeInput = document.querySelector('input[name="timestamp"]');
+  if (timeInput) {
+    timeInput.value = localDateTime;
+  }
+}
+
+function selectSlot(slotNumber) {
+  if (selectedSlot) {
+    const prevSlot = document.getElementById('slot_' + selectedSlot);
+    if (prevSlot) prevSlot.classList.remove('slot-selected');
+  }
+  
+  selectedSlot = slotNumber;
+  const currentSlot = document.getElementById('slot_' + slotNumber);
+  if (currentSlot) {
+    currentSlot.classList.add('slot-selected');
+  }
+  
+  if (!document.getElementById('manualEntryModal').classList.contains('hidden')) {
+    document.getElementById('selectedSlotDisplay').textContent = 'Slot ' + slotNumber;
+    document.getElementById('selectedSlotDisplay').classList.remove('text-gray-600', 'bg-gray-100');
+    document.getElementById('selectedSlotDisplay').classList.add('text-blue-700', 'bg-blue-50');
+    document.getElementById('selectedSlotInput').value = slotNumber;
+  }
+}
+
+function resetSelectedSlot() {
+  if (selectedSlot) {
+    const slot = document.getElementById('slot_' + selectedSlot);
+    if (slot) slot.classList.remove('slot-selected');
+  }
+  selectedSlot = null;
+  document.getElementById('selectedSlotDisplay').textContent = 'No slot selected';
+  document.getElementById('selectedSlotDisplay').classList.remove('text-blue-700', 'bg-blue-50');
+  document.getElementById('selectedSlotDisplay').classList.add('text-gray-600', 'bg-gray-100');
+  document.getElementById('selectedSlotInput').value = '';
+}
+
+function filterSlots(status) {
+  const allSlots = document.querySelectorAll('.slot-card');
+  let visibleCount = 0;
+  
+  allSlots.forEach(slot => {
+    const statusText = slot.querySelector('p.text-sm').textContent.toLowerCase();
+    
+    if (status === 'all' || 
+        (status === 'available' && statusText === 'available') ||
+        (status === 'occupied' && statusText === 'occupied') ||
+        (status === 'reserved' && statusText === 'reserved')) {
+      slot.classList.remove('hidden-slot');
+      visibleCount++;
+    } else {
+      slot.classList.add('hidden-slot');
+    }
+  });
+  
+  document.getElementById('visibleSlotsCount').textContent = visibleCount;
+}
+
+// Form submission handling
+document.addEventListener('DOMContentLoaded', function() {
+  const entryExitForm = document.getElementById('entryExitForm');
+  if (entryExitForm) {
+    entryExitForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      
+      fetch("{% url 'admin_manual_entry' %}", {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          alert(data.message);
+          closeManualEntryModal();
+          if (window.parkingUpdater) {
+            setTimeout(() => window.parkingUpdater.updateParkingMetrics(), 500);
+          }
+        } else {
+          alert(data.message || 'An error occurred');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while processing your request');
+      });
+    });
+  }
+});
+
+// Close modal when clicking outside
+document.getElementById('manualEntryModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeManualEntryModal();
+  }
+});
+</script>
+{% endblock %}

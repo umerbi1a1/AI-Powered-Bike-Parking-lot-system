@@ -1,0 +1,6 @@
+**/venv/
+**/__MACOSX/
+**/.DS_Store
+**/runs/
+**/__pycache__/
+*.pyc
